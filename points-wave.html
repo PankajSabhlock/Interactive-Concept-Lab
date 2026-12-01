@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Three.js Points Waves - Extended Controls</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    html,body { height:100%; margin:0; background:#0b0b0f; font-family: Arial, Helvetica, sans-serif; color:#eee; }
+    #container { width:100%; height:100%; overflow:hidden; display:block; }
+    .ui {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 320px;
+      background: rgba(10,10,12,0.6);
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      z-index: 10;
+      backdrop-filter: blur(6px);
+    }
+    .ui h4 { margin: 4px 0 8px 0; font-size:14px; color:#fff; }
+    .row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+    .row label { flex:1; font-size:13px; color:#cfd8e3; }
+    .row input[type="range"] { flex:1; }
+    .small { font-size:12px; color:#9aa7b2; }
+    .controls { display:flex; gap:8px; margin-top:8px; }
+    button, select, input[type="color"], input[type="file"], input[type="number"] {
+      background:#111;
+      color:#fff;
+      border:1px solid #2b2f33;
+      padding:6px 8px;
+      border-radius:6px;
+      font-size:13px;
+    }
+    button:hover { filter:brightness(1.08); cursor:pointer; }
+    .footer { margin-top:8px; font-size:12px; color:#9aa7b2; }
+    .right-ui {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 220px;
+      background: rgba(10,10,12,0.5);
+      padding: 10px;
+      border-radius: 8px;
+      z-index: 9;
+    }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+
+  <div class="ui" id="mainUI">
+    <h4>Wave Controls</h4>
+
+    <div class="row">
+      <label>Amplitude</label>
+      <input id="amp" type="range" min="0" max="3" step="0.01" value="1">
+      <span class="small" id="ampVal">1.00</span>
+    </div>
+
+    <div class="row">
+      <label>Frequency</label>
+      <input id="freq" type="range" min="0.1" max="10" step="0.1" value="2">
+      <span class="small" id="freqVal">2.0</span>
+    </div>
+
+    <div class="row">
+      <label>Point Size</label>
+      <input id="size" type="range" min="1" max="60" step="1" value="6">
+      <span class="small" id="sizeVal">6</span>
+    </div>
+
+    <div class="row">
+      <label>Manual time (t)</label>
+      <input id="tSlider" type="range" min="0" max="60" step="0.01" value="0">
+      <span class="small" id="tVal">0.00</span>
+    </div>
+    <div class="row" style="margin-top:-2px;">
+      <label class="small">Lock t <input id="lockT" type="checkbox"></label>
+      <span class="small">Scrub preview</span>
+    </div>
+
+    <div class="row">
+      <label>Time scale</label>
+      <input id="timeScale" type="range" min="0" max="4" step="0.01" value="1">
+      <span class="small" id="timeScaleVal">1.00</span>
+    </div>
+    <div class="row">
+      <label>Point Density</label>
+      <input id="density" type="range" min="0.1" max="1" step="0.01" value="1">
+      <span class="small" id="densityVal">1.00</span>
+    </div>
+
+    <div class="controls">
+      <button id="playPause">Pause</button>
+      <button id="resetBtn">Reset</button>
+      <select id="presets">
+        <option value="">Presets</option>
+        <option value="calm">Calm</option>
+        <option value="storm">Storm</option>
+        <option value="disco">Disco</option>
+        <option value="flag-wave">Flag Wave</option>
+        <option value="ocean-swell">Ocean Swell</option>
+        <option value="river-ripple">River Ripple</option>
+        <option value="neon-tide">Neon Tide</option>
+        <option value="glass-lagoon">Glass Lagoon</option>
+      </select>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="small">Colors</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input id="colorLow" type="color" value="#1e90ff">
+        <input id="colorHigh" type="color" value="#ffd700">
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="small">Blending</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <select id="blendMode">
+          <option value="normal">Normal</option>
+          <option value="additive">Additive</option>
+          <option value="subtractive">Subtractive</option>
+        </select>
+        <label class="small">DepthWrite <input id="depthWrite" type="checkbox" checked></label>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="small">Point sprite (optional)</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input id="spriteFile" type="file" accept="image/*">
+        <button id="clearSprite">Clear</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="small">Grid size</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input id="gridW" type="number" min="8" max="512" value="120" style="width:80px;">
+        <input id="gridH" type="number" min="8" max="512" value="120" style="width:80px;">
+        <button id="rebuild">Rebuild</button>
+      </div>
+    </div>
+
+    <div class="footer">Tip: drag the canvas to orbit. Upload a sprite for soft points.</div>
+  </div>
+
+  <div class="right-ui" id="infoUI">
+    <div><strong>Status</strong></div>
+    <div id="statusText" class="small">Running</div>
+    <div style="margin-top:8px;"><strong>Current t</strong></div>
+    <div id="currentT" class="small">0.00</div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.158.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    // Basic scene setup
+    const container = document.getElementById('container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 1, 10000);
+    camera.position.set(0, 600, 1000);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+    container.appendChild(renderer.domElement);
+
+    // Built-in mouse 3D controls (works even if OrbitControls script is unavailable)
+    const orbit = {
+      target: new THREE.Vector3(0, 0, 0),
+      radius: 1200,
+      radiusTarget: 1200,
+      theta: 0.0,
+      thetaTarget: 0.0,
+      phi: 1.05,
+      phiTarget: 1.05,
+      dragging: false,
+      lx: 0,
+      ly: 0
+    };
+    function applyOrbitCamera() {
+      const minPhi = 0.15;
+      const maxPhi = Math.PI - 0.15;
+      orbit.phiTarget = Math.max(minPhi, Math.min(maxPhi, orbit.phiTarget));
+      orbit.radiusTarget = Math.max(300, Math.min(4500, orbit.radiusTarget));
+      orbit.theta += (orbit.thetaTarget - orbit.theta) * 0.14;
+      orbit.phi += (orbit.phiTarget - orbit.phi) * 0.14;
+      orbit.radius += (orbit.radiusTarget - orbit.radius) * 0.14;
+      camera.position.set(
+        orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
+        orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+        orbit.target.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+      );
+      camera.lookAt(orbit.target);
+    }
+    applyOrbitCamera();
+
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      orbit.dragging = true;
+      orbit.lx = ev.clientX;
+      orbit.ly = ev.clientY;
+      renderer.domElement.setPointerCapture(ev.pointerId);
+    });
+    renderer.domElement.addEventListener('pointermove', (ev) => {
+      if (!orbit.dragging) return;
+      const dx = ev.clientX - orbit.lx;
+      const dy = ev.clientY - orbit.ly;
+      orbit.lx = ev.clientX;
+      orbit.ly = ev.clientY;
+      orbit.thetaTarget -= dx * 0.005;
+      orbit.phiTarget += dy * 0.005;
+      applyOrbitCamera();
+    });
+    renderer.domElement.addEventListener('pointerup', (ev) => {
+      orbit.dragging = false;
+      if (renderer.domElement.hasPointerCapture(ev.pointerId)) {
+        renderer.domElement.releasePointerCapture(ev.pointerId);
+      }
+    });
+    renderer.domElement.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      orbit.radiusTarget += ev.deltaY * 0.5;
+      applyOrbitCamera();
+    }, { passive: false });
+
+    // UI elements
+    const ampEl = document.getElementById('amp');
+    const freqEl = document.getElementById('freq');
+    const sizeEl = document.getElementById('size');
+    const tSlider = document.getElementById('tSlider');
+    const tVal = document.getElementById('tVal');
+    const ampVal = document.getElementById('ampVal');
+    const freqVal = document.getElementById('freqVal');
+    const sizeVal = document.getElementById('sizeVal');
+    const timeScaleEl = document.getElementById('timeScale');
+    const timeScaleVal = document.getElementById('timeScaleVal');
+    const densityEl = document.getElementById('density');
+    const densityVal = document.getElementById('densityVal');
+    const lockTEl = document.getElementById('lockT');
+    const playPauseBtn = document.getElementById('playPause');
+    const resetBtn = document.getElementById('resetBtn');
+    const presets = document.getElementById('presets');
+    const colorLowEl = document.getElementById('colorLow');
+    const colorHighEl = document.getElementById('colorHigh');
+    const blendModeEl = document.getElementById('blendMode');
+    const depthWriteEl = document.getElementById('depthWrite');
+    const spriteFileEl = document.getElementById('spriteFile');
+    const clearSpriteBtn = document.getElementById('clearSprite');
+    const gridWEl = document.getElementById('gridW');
+    const gridHEl = document.getElementById('gridH');
+    const rebuildBtn = document.getElementById('rebuild');
+    const statusText = document.getElementById('statusText');
+    const currentT = document.getElementById('currentT');
+    const infoUI = document.getElementById('infoUI');
+
+    // Default grid
+    let WIDTH = parseInt(gridWEl.value, 10);
+    let HEIGHT = parseInt(gridHEl.value, 10);
+
+    // Geometry + material placeholders
+    let geometry, points, material;
+    let spriteTexture = null;
+    let waveCount = 0;
+
+    // Uniforms
+    const uniforms = {
+      uTime: { value: 0 },
+      uAmplitude: { value: parseFloat(ampEl.value) },
+      uFrequency: { value: parseFloat(freqEl.value) },
+      uPointSize: { value: parseFloat(sizeEl.value) },
+      uColorLow: { value: new THREE.Color(colorLowEl.value) },
+      uColorHigh: { value: new THREE.Color(colorHighEl.value) }
+    };
+    let densityStep = 1;
+
+    // Shaders (official points-waves style: CPU updates y + scale)
+    const vertexShader = `
+      uniform float uPointSize;
+      attribute float aScale;
+      varying float vHeight;
+      void main() {
+        vec3 pos = position;
+        vHeight = pos.y;
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = (aScale * uPointSize * 0.25) * (300.0 / -mvPosition.z);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `;
+
+    const fragmentShader = `
+      precision mediump float;
+      uniform vec3 uColorLow;
+      uniform vec3 uColorHigh;
+      uniform sampler2D uSprite;
+      varying float vHeight;
+      void main() {
+        vec2 coord = gl_PointCoord - 0.5;
+        float dist = length(coord);
+        float alpha = 1.0;
+        // If a sprite is provided, sample it; otherwise draw a circular soft point
+        #ifdef USE_SPRITE
+          vec4 tex = texture2D(uSprite, gl_PointCoord);
+          alpha = tex.a;
+        #else
+          if (dist > 0.5) discard;
+          alpha = smoothstep(0.5, 0.45, dist);
+        #endif
+        vec3 color = mix(uColorLow, uColorHigh, clamp((vHeight + 120.0) / 240.0, 0.0, 1.0));
+        gl_FragColor = vec4(color, alpha);
+      }
+    `;
+
+    // Build geometry function (rebuildable)
+    function buildGeometry(w = WIDTH, h = HEIGHT) {
+      if (points) {
+        scene.remove(points);
+        geometry.dispose();
+        material.dispose();
+      }
+
+      WIDTH = w;
+      HEIGHT = h;
+      const COUNT = WIDTH * HEIGHT;
+      geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(COUNT * 3);
+      const scales = new Float32Array(COUNT);
+      const SEPARATION = 100;
+
+      for (let y = 0; y < HEIGHT; y++) {
+        for (let x = 0; x < WIDTH; x++) {
+          const id = y * WIDTH + x;
+          const idx = id * 3;
+          const px = x * SEPARATION - ((WIDTH * SEPARATION) / 2);
+          const py = 0;
+          const pz = y * SEPARATION - ((HEIGHT * SEPARATION) / 2);
+          positions[idx] = px;
+          positions[idx + 1] = py;
+          positions[idx + 2] = pz;
+          scales[id] = 1;
+        }
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+
+      // Create ShaderMaterial with or without sprite define
+      const defines = {};
+      const matUniforms = THREE.UniformsUtils.clone(uniforms);
+      if (spriteTexture) {
+        defines.USE_SPRITE = '';
+        matUniforms.uSprite = { value: spriteTexture };
+      }
+
+      material = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        defines,
+        transparent: true,
+        depthTest: true,
+        depthWrite: depthWriteEl.checked,
+        blending: THREE.NormalBlending,
+        uniforms: matUniforms
+      });
+
+      // set blending based on UI
+      applyBlendMode();
+
+      points = new THREE.Points(geometry, material);
+      scene.add(points);
+    }
+
+    // initial build
+    buildGeometry();
+
+    // helpers
+    function applyBlendMode() {
+      if (!material) return;
+      const mode = blendModeEl.value;
+      if (mode === 'normal') {
+        material.blending = THREE.NormalBlending;
+      } else if (mode === 'additive') {
+        material.blending = THREE.AdditiveBlending;
+      } else if (mode === 'subtractive') {
+        material.blending = THREE.SubtractiveBlending;
+      }
+      material.depthWrite = depthWriteEl.checked;
+      material.needsUpdate = true;
+    }
+
+    function runSelfCheck() {
+      const checks = [
+        !!scene,
+        !!camera,
+        !!renderer,
+        !!geometry,
+        !!material,
+        !!geometry?.attributes?.position,
+        !!geometry?.attributes?.aScale,
+        !!material?.uniforms?.uPointSize,
+        typeof applyBlendMode === 'function'
+      ];
+      const ok = checks.every(Boolean);
+      statusText.textContent = ok ? (running ? 'Running (checks OK)' : 'Paused (checks OK)') : 'Running (check issue)';
+      if (!ok) console.warn('Self-check failed', checks);
+      return ok;
+    }
+
+    function runControlSmokeTest() {
+      if (!material || !geometry) return false;
+      const snapshot = {
+        amp: ampEl.value,
+        freq: freqEl.value,
+        size: sizeEl.value,
+        ts: timeScaleEl.value,
+        blend: blendModeEl.value,
+        depth: depthWriteEl.checked
+      };
+
+      ampEl.value = '1.25'; ampEl.dispatchEvent(new Event('input'));
+      freqEl.value = '3.3'; freqEl.dispatchEvent(new Event('input'));
+      sizeEl.value = '9'; sizeEl.dispatchEvent(new Event('input'));
+      timeScaleEl.value = '1.7'; timeScaleEl.dispatchEvent(new Event('input'));
+      blendModeEl.value = 'additive'; blendModeEl.dispatchEvent(new Event('change'));
+      depthWriteEl.checked = false; depthWriteEl.dispatchEvent(new Event('change'));
+
+      const passed =
+        Math.abs(uniforms.uAmplitude.value - 1.25) < 0.001 &&
+        Math.abs(uniforms.uFrequency.value - 3.3) < 0.001 &&
+        Math.abs(uniforms.uPointSize.value - 9) < 0.001 &&
+        material.blending === THREE.AdditiveBlending &&
+        material.depthWrite === false;
+
+      ampEl.value = snapshot.amp; ampEl.dispatchEvent(new Event('input'));
+      freqEl.value = snapshot.freq; freqEl.dispatchEvent(new Event('input'));
+      sizeEl.value = snapshot.size; sizeEl.dispatchEvent(new Event('input'));
+      timeScaleEl.value = snapshot.ts; timeScaleEl.dispatchEvent(new Event('input'));
+      blendModeEl.value = snapshot.blend; blendModeEl.dispatchEvent(new Event('change'));
+      depthWriteEl.checked = snapshot.depth; depthWriteEl.dispatchEvent(new Event('change'));
+
+      return passed;
+    }
+
+    // UI bindings
+    ampEl.addEventListener('input', () => {
+      uniforms.uAmplitude.value = parseFloat(ampEl.value);
+      ampVal.textContent = parseFloat(ampEl.value).toFixed(2);
+    });
+    freqEl.addEventListener('input', () => {
+      uniforms.uFrequency.value = parseFloat(freqEl.value);
+      freqVal.textContent = parseFloat(freqEl.value).toFixed(1);
+    });
+    sizeEl.addEventListener('input', () => {
+      uniforms.uPointSize.value = parseFloat(sizeEl.value);
+      sizeVal.textContent = parseInt(sizeEl.value, 10);
+    });
+
+    timeScaleEl.addEventListener('input', () => {
+      timeScaleVal.textContent = parseFloat(timeScaleEl.value).toFixed(2);
+    });
+    densityEl.addEventListener('input', () => {
+      densityVal.textContent = parseFloat(densityEl.value).toFixed(2);
+      const d = parseFloat(densityEl.value);
+      densityStep = Math.max(1, Math.round(1 / Math.max(0.1, d)));
+    });
+
+    // Manual t slider: when user moves it, we freeze automatic time if paused
+    let manualT = 0;
+    let scrubbingT = false;
+    tSlider.addEventListener('input', () => {
+      manualT = parseFloat(tSlider.value);
+      tVal.textContent = manualT.toFixed(2);
+    });
+    tSlider.addEventListener('pointerdown', () => {
+      scrubbingT = true;
+    });
+    tSlider.addEventListener('pointerup', () => {
+      scrubbingT = false;
+    });
+
+    // Play / Pause
+    let running = true;
+    let pausedT = 0;
+    let autoTime = 0;
+    playPauseBtn.addEventListener('click', () => {
+      running = !running;
+      playPauseBtn.textContent = running ? 'Pause' : 'Play';
+      statusText.textContent = running ? 'Running' : 'Paused';
+      if (running) {
+        clock.start();
+      } else {
+        pausedT = autoTime;
+        clock.stop();
+      }
+    });
+
+    // Reset
+    resetBtn.addEventListener('click', () => {
+      ampEl.value = 1; freqEl.value = 2; sizeEl.value = 6;
+      timeScaleEl.value = 1;
+      densityEl.value = 1;
+      densityVal.textContent = '1.00';
+      densityStep = 1;
+      lockTEl.checked = false;
+      tSlider.value = 0;
+      tVal.textContent = '0.00';
+      currentT.textContent = '0.00';
+      colorLowEl.value = '#1e90ff';
+      colorHighEl.value = '#ffd700';
+      blendModeEl.value = 'normal';
+      depthWriteEl.checked = true;
+      gridWEl.value = 120; gridHEl.value = 120;
+      spriteFileEl.value = '';
+      spriteTexture = null;
+      uniforms.uAmplitude.value = 1;
+      uniforms.uFrequency.value = 2;
+      uniforms.uPointSize.value = 6;
+      waveCount = 0;
+      pausedT = 0;
+      autoTime = 0;
+      clock.start();
+      running = true;
+      playPauseBtn.textContent = 'Pause';
+      statusText.textContent = 'Running';
+      uniforms.uColorLow.value.set(colorLowEl.value);
+      uniforms.uColorHigh.value.set(colorHighEl.value);
+      applyBlendMode();
+      buildGeometry(parseInt(gridWEl.value,10), parseInt(gridHEl.value,10));
+      const ok = runSelfCheck();
+      const smoke = runControlSmokeTest();
+      statusText.textContent = ok && smoke ? 'Running (checks OK)' : 'Running (check issue)';
+    });
+
+    // Presets
+    presets.addEventListener('change', () => {
+      const presetMap = {
+        calm: { amp: 0.6, freq: 1.2, size: 5, colorLow: '#2e8bff', colorHigh: '#88e0ff', density: 0.9, blend: 'normal', timeScale: 0.8 },
+        storm: { amp: 2.2, freq: 4.5, size: 8, colorLow: '#0b2b4a', colorHigh: '#ff6b6b', density: 0.75, blend: 'additive', timeScale: 1.25 },
+        disco: { amp: 1.6, freq: 6.0, size: 10, colorLow: '#ff00ff', colorHigh: '#00ffff', density: 0.65, blend: 'additive', timeScale: 1.4 },
+        'flag-wave': { amp: 1.05, freq: 1.7, size: 7, colorLow: '#224bff', colorHigh: '#ff3a3a', density: 0.85, blend: 'normal', timeScale: 1.0 },
+        'ocean-swell': { amp: 1.35, freq: 1.35, size: 6, colorLow: '#0e4d7a', colorHigh: '#7fe7ff', density: 0.95, blend: 'normal', timeScale: 0.72 },
+        'river-ripple': { amp: 0.7, freq: 3.0, size: 5, colorLow: '#1f6aa5', colorHigh: '#b9f1ff', density: 0.88, blend: 'normal', timeScale: 1.15 },
+        'neon-tide': { amp: 1.4, freq: 2.8, size: 9, colorLow: '#00ff9d', colorHigh: '#0b7cff', density: 0.7, blend: 'additive', timeScale: 1.1 },
+        'glass-lagoon': { amp: 0.55, freq: 1.0, size: 6, colorLow: '#5fa9ff', colorHigh: '#e8fbff', density: 1.0, blend: 'normal', timeScale: 0.55 }
+      };
+      const p = presetMap[presets.value];
+      if (!p) return;
+
+      ampEl.value = p.amp;
+      freqEl.value = p.freq;
+      sizeEl.value = p.size;
+      colorLowEl.value = p.colorLow;
+      colorHighEl.value = p.colorHigh;
+      densityEl.value = p.density;
+      timeScaleEl.value = p.timeScale;
+      blendModeEl.value = p.blend;
+
+      densityStep = Math.max(1, Math.round(1 / Math.max(0.1, parseFloat(densityEl.value))));
+      uniforms.uAmplitude.value = parseFloat(ampEl.value);
+      uniforms.uFrequency.value = parseFloat(freqEl.value);
+      uniforms.uPointSize.value = parseFloat(sizeEl.value);
+      uniforms.uColorLow.value.set(colorLowEl.value);
+      uniforms.uColorHigh.value.set(colorHighEl.value);
+      ampVal.textContent = parseFloat(ampEl.value).toFixed(2);
+      freqVal.textContent = parseFloat(freqEl.value).toFixed(1);
+      sizeVal.textContent = parseInt(sizeEl.value, 10);
+      timeScaleVal.textContent = parseFloat(timeScaleEl.value).toFixed(2);
+      densityVal.textContent = parseFloat(densityEl.value).toFixed(2);
+      applyBlendMode();
+      presets.value = '';
+    });
+
+    // Colors
+    colorLowEl.addEventListener('input', () => {
+      uniforms.uColorLow.value.set(colorLowEl.value);
+    });
+    colorHighEl.addEventListener('input', () => {
+      uniforms.uColorHigh.value.set(colorHighEl.value);
+    });
+
+    // Blending / depthWrite
+    blendModeEl.addEventListener('change', applyBlendMode);
+    depthWriteEl.addEventListener('change', applyBlendMode);
+
+    // Sprite upload
+    spriteFileEl.addEventListener('change', (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const loader = new THREE.TextureLoader();
+      loader.load(url, (tex) => {
+        tex.minFilter = THREE.LinearMipMapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        spriteTexture = tex;
+        buildGeometry(WIDTH, HEIGHT); // rebuild to include define and uniform
+        URL.revokeObjectURL(url);
+      });
+    });
+    clearSpriteBtn.addEventListener('click', () => {
+      spriteFileEl.value = '';
+      if (spriteTexture) {
+        spriteTexture.dispose();
+        spriteTexture = null;
+        buildGeometry(WIDTH, HEIGHT);
+      }
+    });
+
+    // Rebuild grid
+    rebuildBtn.addEventListener('click', () => {
+      const w = Math.max(8, Math.min(512, parseInt(gridWEl.value, 10) || 120));
+      const h = Math.max(8, Math.min(512, parseInt(gridHEl.value, 10) || 120));
+      buildGeometry(w, h);
+      const ok = runSelfCheck();
+      const smoke = runControlSmokeTest();
+      statusText.textContent = ok && smoke ? (running ? 'Running (checks OK)' : 'Paused (checks OK)') : 'Running (check issue)';
+    });
+
+    // Resize handling
+    window.addEventListener('resize', onWindowResize);
+    function onWindowResize() {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    }
+
+    // Animation loop
+    const clock = new THREE.Clock();
+    let lastFrameTs = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+
+      // update UI readouts
+      ampVal.textContent = parseFloat(ampEl.value).toFixed(2);
+      freqVal.textContent = parseFloat(freqEl.value).toFixed(1);
+      sizeVal.textContent = parseInt(sizeEl.value, 10);
+
+      // compute time
+      const scale = parseFloat(timeScaleEl.value);
+      if (running) autoTime += dt * scale;
+      const tAuto = running ? autoTime : pausedT;
+
+      // Robust manual time behavior:
+      // - while scrubbing, preview slider time without mutating auto timeline
+      // - if Lock t is enabled, manual time drives the simulation persistently
+      const manual = parseFloat(tSlider.value);
+      const locked = lockTEl.checked;
+      if (locked || scrubbingT) {
+        uniforms.uTime.value = manual;
+        tVal.textContent = manual.toFixed(2);
+        currentT.textContent = manual.toFixed(2);
+      } else {
+        uniforms.uTime.value = tAuto;
+        tVal.textContent = tAuto.toFixed(2);
+        currentT.textContent = tAuto.toFixed(2);
+      }
+
+      // update uniforms that might have been changed directly
+      uniforms.uAmplitude.value = parseFloat(ampEl.value);
+      uniforms.uFrequency.value = parseFloat(freqEl.value);
+      uniforms.uPointSize.value = parseFloat(sizeEl.value);
+      if (!running && !locked) pausedT = autoTime;
+
+      // Official-style points waves update (CPU updates positions + scales)
+      if (geometry) {
+        const positions = geometry.attributes.position.array;
+        const scales = geometry.attributes.aScale.array;
+        const amp = 50 * uniforms.uAmplitude.value;
+        const freq = uniforms.uFrequency.value;
+        waveCount = uniforms.uTime.value;
+
+        let i = 0;
+        let j = 0;
+        for (let ix = 0; ix < WIDTH; ix++) {
+          for (let iy = 0; iy < HEIGHT; iy++) {
+            const sx = (ix + waveCount * 2.0) * 0.3 * freq;
+            const sy = (iy + waveCount * 2.0) * 0.5 * freq;
+            positions[i + 1] = (Math.sin(sx) * amp) + (Math.sin(sy) * amp);
+            const keep = (ix % densityStep === 0) && (iy % densityStep === 0);
+            scales[j] = keep ? (((Math.sin(sx) + 1) * 8) + ((Math.sin(sy) + 1) * 8)) : 0.0;
+            i += 3;
+            j++;
+          }
+        }
+        geometry.attributes.position.needsUpdate = true;
+        geometry.attributes.aScale.needsUpdate = true;
+      }
+
+      // Continuous smooth camera easing
+      applyOrbitCamera();
+
+      if (material && material.uniforms) {
+        material.uniforms.uTime.value = uniforms.uTime.value;
+        material.uniforms.uPointSize.value = uniforms.uPointSize.value;
+        material.uniforms.uColorLow.value.copy(uniforms.uColorLow.value);
+        material.uniforms.uColorHigh.value.copy(uniforms.uColorHigh.value);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // initial UI sync
+    ampVal.textContent = parseFloat(ampEl.value).toFixed(2);
+    freqVal.textContent = parseFloat(freqEl.value).toFixed(1);
+    sizeVal.textContent = parseInt(sizeEl.value, 10);
+    timeScaleVal.textContent = parseFloat(timeScaleEl.value).toFixed(2);
+    densityVal.textContent = parseFloat(densityEl.value).toFixed(2);
+    tVal.textContent = parseFloat(tSlider.value).toFixed(2);
+    const ok = runSelfCheck();
+    const smoke = runControlSmokeTest();
+    const testBadge = document.createElement('div');
+    testBadge.className = 'small';
+    testBadge.style.marginTop = '8px';
+    testBadge.textContent = smoke ? 'Controls test: PASS' : 'Controls test: CHECK';
+    infoUI.appendChild(testBadge);
+    statusText.textContent = ok && smoke ? (running ? 'Running (checks OK)' : 'Paused (checks OK)') : 'Running (check issue)';
+  </script>
+</body>
+</html>

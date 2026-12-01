@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Concept Lab</title>
+  <link rel="stylesheet" href="./standalone-modules/styles/interactive-lab.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="panel head">
+      <div class="headTop">
+        <div>
+          <div class="eyebrow">Interactive concept lab</div>
+          <h1 id="ht"></h1>
+          <p id="hd" class="muted"></p>
+        </div>
+        <div class="toolbar">
+          <div>
+            <div class="label">Mode</div>
+            <div class="pillwrap">
+              <button class="pill" data-mode="learn">Learn</button>
+              <button class="pill" data-mode="explore">Explore</button>
+            </div>
+          </div>
+          <div>
+            <div class="label">Workspace</div>
+            <button class="pill" id="cmp">Compare off</button>
+          </div>
+          <div>
+            <div class="label">Knowledge</div>
+            <div class="pillwrap">
+              <span class="pill on">Lab</span>
+              <a class="pill pilllink" href="./knowledge-base.html">Knowledge Base</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="headNav">
+        <div class="label">Dimensions</div>
+        <div id="dims" class="stack"></div>
+      </section>
+    </header>
+
+    <div class="layout">
+      <aside class="panel rail rail-left">
+        <section class="railSection"><div class="label">Search</div><input id="search" type="text" placeholder="Filter concepts" /></section>
+        <section class="railSection railGrow"><div class="label">Concepts</div><div id="mods" class="stack"></div></section>
+      </aside>
+
+      <section class="main">
+        <div id="bnr" class="banner" hidden></div>
+        <div class="panel stage">
+          <div class="tags"><div class="tag" id="modeTag"></div><div class="tag" id="statusTag"></div></div>
+          <div class="stageHead"><div class="label" id="diff"></div><h2 id="mt"></h2><p id="md" class="muted"></p></div>
+          <div id="viz"></div>
+        </div>
+        <div class="soft play">
+          <div class="row"><button class="btn primary" id="play">Play</button><button class="btn" id="step">Step</button><button class="btn" id="reset">Reset</button></div>
+          <div><div class="label">Speed</div><div id="speeds" class="row"></div></div>
+        </div>
+      </section>
+
+      <aside class="panel rail rail-right">
+        <section class="railSection"><div class="label">Control panel</div><h3>Tailored inputs</h3><p class="muted">Controls are generated from the active module so the same shell can host finance, ML, and future science topics.</p></section>
+        <section class="railSection"><div class="label">Teaching presets</div><div id="presets" class="stack"></div></section>
+        <section class="railSection railGrow"><div class="label">Controls</div><div id="controls" class="stack"></div></section>
+      </aside>
+    </div>
+
+    <section class="stack">
+      <div id="metrics" class="metrics"></div>
+      <div class="stories">
+        <div id="storyGrid" class="storyGrid"></div>
+        <div class="soft story"><div class="label">Why it matters</div><p id="why" class="muted"></p></div>
+        <div class="soft story"><div class="label">What to try next</div><div id="try" class="try"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./standalone-modules/core/interactive-lab-data.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-finance.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-finance-v2.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-advanced.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-expansion.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-expansion-2.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-chaos.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-chaos-2.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-patterns.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-priority-a.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-priority-b.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-finish-chaos.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-finish-patterns.js"></script>
+  <script src="./standalone-modules/domains/interactive-lab-finish-patterns-2.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-core.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-fluid.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-balls.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-particles.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-water.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-atmosphere.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-play.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-flocking.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-three-birds-gpgpu.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-spectrum.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-wave-lab.js"></script>
+  <script src="./standalone-modules/visualizations/interactive-lab-visual-three-wave-embed.js"></script>
+  <script src="./standalone-modules/core/interactive-lab-app.js"></script>
+</body>
+</html>
